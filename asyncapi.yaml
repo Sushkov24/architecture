@@ -1,0 +1,53 @@
+﻿asyncapi: 2.6.0
+info:
+  title: Content Service Events
+  version: 1.0.0
+  description: Events published by Content Service when content entities are created, updated, or deleted.
+defaultContentType: application/json
+servers:
+  rabbitmq:
+    url: localhost:5672
+    protocol: amqp
+    description: RabbitMQ broker
+channels:
+  content.updates:
+    publish:
+      summary: Publish content updates
+      operationId: publishContentUpdate
+      message:
+        $ref: '#/components/messages/ContentUpdatedMessage'
+components:
+  messages:
+    ContentUpdatedMessage:
+      name: ContentUpdatedMessage
+      title: Content Updated Event
+      payload:
+        $ref: '#/components/schemas/ContentEvent'
+  schemas:
+    ContentEvent:
+      type: object
+      required:
+        - event_id
+        - event_type
+        - entity_type
+        - entity_id
+        - timestamp
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+          enum: [created, updated, deleted]
+        entity_type:
+          type: string
+          enum: [module, lesson, material]
+        entity_id:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: true

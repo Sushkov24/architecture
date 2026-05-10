@@ -1,0 +1,427 @@
+﻿openapi: 3.0.3
+info:
+  title: Content Service API
+  version: 1.0.0
+  description: API for managing modules, lessons, and lesson materials with S3 presigned uploads.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /modules:
+    post:
+      summary: Create module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCreate'
+      responses:
+        '201':
+          description: Module created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleOut'
+    get:
+      summary: List modules
+      parameters:
+        - in: query
+          name: course_id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Module list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleOut'
+  /modules/{module_id}:
+    get:
+      summary: Get module
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Module data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleOut'
+        '404':
+          description: Not found
+    patch:
+      summary: Update module
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleUpdate'
+      responses:
+        '200':
+          description: Module updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleOut'
+    delete:
+      summary: Delete module
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Module deleted
+  /modules/{module_id}/lessons:
+    post:
+      summary: Create lesson in module
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonCreate'
+      responses:
+        '201':
+          description: Lesson created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonOut'
+    get:
+      summary: List lessons by module
+      parameters:
+        - in: path
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lesson list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonOut'
+  /lessons/{lesson_id}:
+    get:
+      summary: Get lesson
+      parameters:
+        - in: path
+          name: lesson_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lesson data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonOut'
+        '404':
+          description: Not found
+    patch:
+      summary: Update lesson
+      parameters:
+        - in: path
+          name: lesson_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonUpdate'
+      responses:
+        '200':
+          description: Lesson updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonOut'
+    delete:
+      summary: Delete lesson
+      parameters:
+        - in: path
+          name: lesson_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Lesson deleted
+  /lessons/{lesson_id}/materials:
+    post:
+      summary: Create material and get S3 upload form
+      parameters:
+        - in: path
+          name: lesson_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialCreate'
+      responses:
+        '201':
+          description: Material created with presigned form
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialUploadOut'
+    get:
+      summary: List materials by lesson
+      parameters:
+        - in: path
+          name: lesson_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Material list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MaterialOut'
+  /materials/{material_id}:
+    get:
+      summary: Get material
+      parameters:
+        - in: path
+          name: material_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Material data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialOut'
+        '404':
+          description: Not found
+    patch:
+      summary: Update material status
+      parameters:
+        - in: path
+          name: material_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialUpdate'
+      responses:
+        '200':
+          description: Material updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialOut'
+    delete:
+      summary: Delete material
+      parameters:
+        - in: path
+          name: material_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Material deleted
+  /materials/{material_id}/download-link:
+    get:
+      summary: Generate signed download URL
+      parameters:
+        - in: path
+          name: material_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Signed download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  download_url:
+                    type: string
+                    format: uri
+components:
+  schemas:
+    ModuleCreate:
+      type: object
+      required: [course_id, title]
+      properties:
+        course_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+    ModuleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+    ModuleOut:
+      type: object
+      required: [id, course_id, title]
+      properties:
+        id:
+          type: string
+          format: uuid
+        course_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+    LessonCreate:
+      type: object
+      required: [title, lesson_type]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        lesson_type:
+          type: string
+          enum: [video, text, quiz, assignment]
+    LessonUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        lesson_type:
+          type: string
+          enum: [video, text, quiz, assignment]
+    LessonOut:
+      type: object
+      required: [id, module_id, title, lesson_type]
+      properties:
+        id:
+          type: string
+          format: uuid
+        module_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        lesson_type:
+          type: string
+    MaterialCreate:
+      type: object
+      required: [filename]
+      properties:
+        filename:
+          type: string
+          minLength: 1
+        content_type:
+          type: string
+          default: application/octet-stream
+    MaterialUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, uploaded, failed]
+    MaterialOut:
+      type: object
+      required: [id, lesson_id, s3_path, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        lesson_id:
+          type: string
+          format: uuid
+        s3_path:
+          type: string
+        status:
+          type: string
+    MaterialUploadOut:
+      allOf:
+        - $ref: '#/components/schemas/MaterialOut'
+        - type: object
+          required: [upload]
+          properties:
+            upload:
+              type: object
+              properties:
+                url:
+                  type: string
+                  format: uri
+                fields:
+                  type: object
+                  additionalProperties:
+                    type: string
