@@ -1,0 +1,27 @@
+﻿ContentUpdated:
+  type: object
+  required:
+    - event_id
+    - event_type
+    - entity_type
+    - entity_id
+    - occurred_at
+  properties:
+    event_id:
+      type: string
+      format: uuid
+    event_type:
+      type: string
+      enum: [created, updated, deleted]
+    entity_type:
+      type: string
+      enum: [module, lesson, material]
+    entity_id:
+      type: string
+      format: uuid
+    occurred_at:
+      type: string
+      format: date-time
+    payload:
+      type: object
+      additionalProperties: true

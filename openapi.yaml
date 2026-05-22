@@ -1,0 +1,233 @@
+﻿openapi: 3.0.3
+info:
+  title: Content Service API
+  version: 2.0.0
+  description: Flat, module-driven API for content management.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/v1/modules:
+    post:
+      summary: Create module
+      operationId: createModule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCreate'
+      responses:
+        '201':
+          description: Module created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleOut'
+    get:
+      summary: List modules
+      operationId: listModules
+      parameters:
+        - in: query
+          name: course_id
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Modules list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleOut'
+
+  /api/v1/lessons:
+    post:
+      summary: Create lesson
+      operationId: createLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonCreate'
+      responses:
+        '201':
+          description: Lesson created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonOut'
+        '404':
+          description: Module not found
+    get:
+      summary: List lessons by module
+      operationId: listLessons
+      parameters:
+        - in: query
+          name: module_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lessons list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonOut'
+
+  /api/v1/materials:
+    post:
+      summary: Create material metadata and generate S3 upload data
+      operationId: createMaterial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaterialCreate'
+      responses:
+        '201':
+          description: Material created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialUploadOut'
+        '404':
+          description: Lesson not found
+    get:
+      summary: List materials by lesson
+      operationId: listMaterials
+      parameters:
+        - in: query
+          name: lesson_id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Materials list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MaterialOut'
+
+components:
+  schemas:
+    ModuleCreate:
+      type: object
+      required: [course_id, title]
+      properties:
+        course_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+    ModuleOut:
+      type: object
+      required: [id, course_id, title]
+      properties:
+        id:
+          type: string
+          format: uuid
+        course_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+
+    LessonCreate:
+      type: object
+      required: [module_id, title, lesson_type]
+      properties:
+        module_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        lesson_type:
+          type: string
+          enum: [video, text, quiz, assignment]
+    LessonOut:
+      type: object
+      required: [id, module_id, title, lesson_type]
+      properties:
+        id:
+          type: string
+          format: uuid
+        module_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        lesson_type:
+          type: string
+
+    MaterialCreate:
+      type: object
+      required: [lesson_id, filename]
+      properties:
+        lesson_id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+        content_type:
+          type: string
+          default: application/octet-stream
+    MaterialOut:
+      type: object
+      required: [id, lesson_id, s3_path, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        lesson_id:
+          type: string
+          format: uuid
+        s3_path:
+          type: string
+        status:
+          type: string
+          enum: [pending, uploaded, failed]
+    MaterialUploadOut:
+      allOf:
+        - $ref: '#/components/schemas/MaterialOut'
+        - type: object
+          required: [upload]
+          properties:
+            upload:
+              type: object
+              properties:
+                url:
+                  type: string
+                fields:
+                  type: object
+                  additionalProperties:
+                    type: string

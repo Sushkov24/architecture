@@ -1,0 +1,59 @@
+﻿services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: content_service_app
+    environment:
+      DATABASE_URL: postgresql+asyncpg://content_user:content_password@db:5432/content_db
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://storage:4566
+      S3_BUCKET: content-materials
+      RABBITMQ_HOST: broker
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: guest
+      RABBITMQ_PASSWORD: guest
+      CONTENT_EXCHANGE: content.updates
+    ports:
+      - "8001:8000"
+    depends_on:
+      - db
+      - broker
+      - storage
+
+  db:
+    image: postgres:15
+    container_name: content_service_db
+    environment:
+      POSTGRES_DB: content_db
+      POSTGRES_USER: content_user
+      POSTGRES_PASSWORD: content_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  broker:
+    image: rabbitmq:3-management
+    container_name: content_service_broker
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  storage:
+    image: localstack/localstack:3.4
+    container_name: content_service_storage
+    environment:
+      SERVICES: s3
+      DEBUG: 1
+      AWS_DEFAULT_REGION: us-east-1
+    ports:
+      - "4566:4566"
+    volumes:
+      - localstack_data:/var/lib/localstack
+
+volumes:
+  postgres_data:
+  localstack_data:

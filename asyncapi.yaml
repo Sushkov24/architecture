@@ -1,0 +1,38 @@
+﻿asyncapi: 2.6.0
+info:
+  title: Content Service Events
+  version: 2.0.0
+  description: Content lifecycle events using schema-registry-style references.
+defaultContentType: application/json
+servers:
+  rabbitmq:
+    protocol: amqp
+    url: localhost:5672
+    description: RabbitMQ broker
+channels:
+  content.updates:
+    publish:
+      operationId: publishContentUpdated
+      summary: Publish unified content updated event
+      message:
+        oneOf:
+          - $ref: '#/components/messages/ModuleContentUpdated'
+          - $ref: '#/components/messages/LessonContentUpdated'
+components:
+  messages:
+    ModuleContentUpdated:
+      name: ModuleContentUpdated
+      title: Module content update event
+      payload:
+        $ref: './schema_registry/content_events.yaml#/ContentUpdated'
+      bindings:
+        amqp:
+          contentEncoding: utf-8
+    LessonContentUpdated:
+      name: LessonContentUpdated
+      title: Lesson content update event
+      payload:
+        $ref: './schema_registry/content_events.yaml#/ContentUpdated'
+      bindings:
+        amqp:
+          contentEncoding: utf-8
